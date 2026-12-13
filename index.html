@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SantiBlox — de Santiago</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Verdana,Geneva,sans-serif;background:#191b1e;color:#fff;touch-action:none;user-select:none}
+canvas{display:block}
+#home{position:fixed;inset:0;z-index:10;overflow-y:auto;background:linear-gradient(180deg,#232527,#191b1e);padding:14px}
+.topbar{display:flex;align-items:center;gap:10px}
+.logo{font-size:30px;font-weight:900;letter-spacing:1px}
+.logo span{color:#ff3b30}
+.coins{margin-left:auto;background:#2e3136;border-radius:20px;padding:8px 14px;font-weight:900;color:#ffd84a}
+.profile{display:flex;gap:14px;align-items:center;background:#232527;border-radius:16px;padding:14px;margin:14px 0}
+#avatarPreview{font-size:64px;background:linear-gradient(180deg,#87ceeb,#5da33c);border-radius:14px;padding:8px 16px}
+.profile h2{margin:0}.profile p{margin:4px 0;opacity:.85;font-size:13px}
+.colors button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;margin-right:6px;cursor:pointer}
+h3{margin:18px 2px 10px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#232527;border-radius:16px;overflow:hidden;cursor:pointer;border:2px solid transparent}
+.card:active{border-color:#00a2ff}
+.thumb{height:96px;display:flex;align-items:center;justify-content:center;font-size:52px}
+.card .info{padding:10px}.card b{display:block;font-size:15px}
+.card small{opacity:.75}.play{background:#00b06f;color:#fff;border:0;border-radius:10px;
+ padding:9px;width:100%;font-weight:900;margin-top:8px;cursor:pointer;font:inherit}
+#hud{position:fixed;inset:0;z-index:5;display:none;pointer-events:none}
+#joy{position:absolute;left:18px;bottom:26px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.5);pointer-events:auto}
+#stick{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.8)}
+#jumpBtn{position:absolute;right:22px;bottom:34px;width:76px;height:76px;border-radius:50%;border:0;
+ background:rgba(0,176,111,.9);color:#fff;font-size:15px;font-weight:900;pointer-events:auto;font:inherit}
+#leaveBtn{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:12px;
+ padding:10px 16px;font-weight:900;pointer-events:auto;font:inherit}
+#score{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);border-radius:12px;padding:10px 16px;font-weight:900}
+#toast{position:fixed;left:50%;top:15%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.78);
+ padding:11px 20px;border-radius:12px;font-weight:900;display:none;text-align:center}
+#tycoon{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#1d4e2e,#12351e);padding:16px;text-align:center}
+#tycoon button{font:inherit;font-weight:900;border:0;border-radius:14px;padding:14px 20px;margin:5px;cursor:pointer}
+#bigCoin{font-size:110px;background:none;animation:pulse .6s infinite alternate}
+@keyframes pulse{from{scale:1}to{scale:1.07}}
+.shop button{background:#2e7d4f;color:#fff}
+.shop button:disabled{opacity:.45}
+</style></head><body>
+<div id="home">
+  <div class="topbar"><div class="logo">SANTI<span>BLOX</span> 🟥</div>
+    <div class="coins">🪙 <span id="coinCount">0</span></div></div>
+  <div class="profile">
+    <div id="avatarPreview">🧍</div>
+    <div><h2 id="playerName">Santiago 👑</h2>
+      <p>👑 Creador de SantiBlox · Nivel <span id="level">1</span></p>
+      <p>🎨 Color de tu avatar:</p>
+      <div class="colors" id="colors"></div>
+    </div>
+  </div>
+  <h3>🎮 Juegos de SantiBlox</h3>
+  <div class="games">
+    <div class="card" data-game="obby"><div class="thumb" style="background:linear-gradient(180deg,#87ceeb,#ff9f43)">🏃</div>
+      <div class="info"><b>Mega Obby de Santiago</b><small>⭐ 98% · Parkour y lava</small>
+      <button class="play">▶ Jugar</button></div></div>
+    <div class="card" data-game="tycoon"><div class="thumb" style="background:linear-gradient(180deg,#ffd84a,#ff9f43)">🏭</div>
+      <div class="info"><b>Tycoon Millonario</b><small>⭐ 97% · Hazte rico</small>
+      <button class="play">▶ Jugar</button></div></div>
+    <div class="card" data-game="runner"><div class="thumb" style="background:linear-gradient(180deg,#a55eea,#4b7bec)">🏎️</div>
+      <div class="info"><b>Carrera Blox</b><small>⭐ 96% · Esquiva y corre</small>
+      <button class="play">▶ Jugar</button></div></div>
+    <div class="card" data-game="tower"><div class="thumb" style="background:linear-gradient(180deg,#26de81,#20bf6b)">🗼</div>
+      <div class="info"><b>Torre Infinita</b><small>⭐ 95% · Sube hasta el cielo</small>
+      <button class="play">▶ Jugar</button></div></div>
+  </div>
+  <p style="opacity:.65;font-size:12px;text-align:center;margin-top:20px">
+    SantiBlox es un juego original de Santiago, inspirado en Roblox. Sin afiliación con Roblox Corporation.</p>
+</div>
+<div id="hud">
+  <button id="leaveBtn">⬅ Salir</button><div id="score"></div>
+  <div id="joy"><div id="stick"></div></div>
+  <button id="jumpBtn">⬆️<br>Saltar</button>
+</div>
+<div id="tycoon">
+  <h1>🏭 Tycoon Millonario</h1>
+  <p>Toca la moneda gigante para ganar SantiCoins</p>
+  <button id="bigCoin">🪙</button>
+  <h2>🪙 <span id="tyCoins">0</span> · +<span id="perClick">1</span> por toque · +<span id="perSec">0</span>/seg</h2>
+  <div class="shop">
+    <button id="buyClick">👆 Toque más fuerte (50)</button>
+    <button id="buyFactory">🏭 Fábrica +5/seg (200)</button>
+    <button id="buyMine">⛏️ Mina +25/seg (1000)</button>
+  </div>
+  <button id="tyLeave" style="background:#c0392b;color:#fff">⬅ Salir al menú</button>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let coins=+(localStorage.getItem("santiblox:coins")||0);
+let avatarColor=localStorage.getItem("santiblox:color")||"#ff3b30";
+let toastT=0;
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";
+  clearTimeout(toastT);toastT=setTimeout(()=>$("toast").style.display="none",2300)}
+function saveCoins(){$("coinCount").textContent=coins;
+  $("level").textContent=1+Math.floor(coins/500);
+  try{localStorage.setItem("santiblox:coins",coins)}catch(e){}}
+saveCoins();
+["#ff3b30","#00a2ff","#00b06f","#ffd84a","#a55eea","#ff7f50"].forEach(c=>{
+  const b=document.createElement("button");b.style.background=c;
+  b.onclick=()=>{avatarColor=c;try{localStorage.setItem("santiblox:color",c)}catch(e){}
+    buildAvatar();toast("🎨 Avatar cambiado")};
+  $("colors").appendChild(b);
+});
+
+// ---------- 3D ----------
+const rd=new THREE.WebGLRenderer({antialias:true});
+rd.setPixelRatio(Math.min(devicePixelRatio,1.6));rd.setSize(innerWidth,innerHeight);
+rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(rd.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,50,140);
+const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,300);
+const sun=new THREE.DirectionalLight(0xfff2d8,1.15);
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-40;sun.shadow.camera.right=40;sun.shadow.camera.top=40;sun.shadow.camera.bottom=-40;
+scene.add(sun);scene.add(sun.target);
+scene.add(new THREE.HemisphereLight(0xbfe3ff,0x5da33c,.8));
+let worldGroup=null,platforms=[],coins3d=[],game=null;
+const P={x:0,y:2,z:0,vy:0,yaw:0,onGround:false,checkpoint:[0,2,0],score:0};
+let avatar=null;
+function buildAvatar(){
+  if(avatar)scene.remove(avatar);
+  avatar=new THREE.Group();
+  const skin=new THREE.MeshLambertMaterial({color:0xf5c542});
+  const shirt=new THREE.MeshLambertMaterial({color:new THREE.Color(avatarColor)});
+  const pants=new THREE.MeshLambertMaterial({color:0x2e5aa8});
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.62,.62,.62),skin);head.position.y=1.62;
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(.72,.85,.4),shirt);torso.position.y=.95;
+  const armL=new THREE.Mesh(new THREE.BoxGeometry(.28,.8,.32),skin);armL.position.set(-.52,.95,0);
+  const armR=armL.clone();armR.position.x=.52;
+  const legL=new THREE.Mesh(new THREE.BoxGeometry(.32,.55,.36),pants);legL.position.set(-.19,.28,0);
+  const legR=legL.clone();legR.position.x=.19;
+  [head,torso,armL,armR,legL,legR].forEach(m=>{m.castShadow=true;avatar.add(m)});
+  avatar.userData={armL,armR,legL,legR};
+  scene.add(avatar);
+}
+buildAvatar();
+function box(x,y,z,w,h,d,color,opts={}){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshLambertMaterial({color}));
+  m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;
+  worldGroup.add(m);
+  platforms.push({x,y:y+h/2,z,w,d,lava:opts.lava,check:opts.check,goal:opts.goal,move:opts.move,mesh:m});
+  return m;
+}
+function coin3d(x,y,z){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.12,20),
+    new THREE.MeshPhongMaterial({color:0xffd84a,shininess:120}));
+  m.rotation.z=Math.PI/2;m.position.set(x,y,z);worldGroup.add(m);
+  coins3d.push({m,taken:false});
+}
+function clearWorld(){
+  if(worldGroup)scene.remove(worldGroup);
+  worldGroup=new THREE.Group();scene.add(worldGroup);
+  platforms=[];coins3d=[];P.score=0;
+}
+const PALETTE=[0xff3b30,0xff9f43,0xffd84a,0x00b06f,0x00a2ff,0xa55eea,0xff6b9d];
+function buildObby(){
+  clearWorld();
+  box(0,0,0,8,1,8,0x00b06f,{check:true});
+  let x=0,y=0,z=-8;
+  for(let i=0;i<28;i++){
+    z-=5.5;x+=Math.sin(i*.9)*4;y+=i%5===4?1.2:0;
+    const check=i%7===6;
+    box(x,y,z,check?6:3.4,1,3.4,check?0x00b06f:PALETTE[i%PALETTE.length],{check});
+    if(i%3===1)coin3d(x,y+1.6,z);
+  }
+  box(x,y+1,z-7,10,1,10,0xffd84a,{goal:true});
+  // lava abajo
+  const lava=new THREE.Mesh(new THREE.PlaneGeometry(300,300),
+    new THREE.MeshBasicMaterial({color:0xff4400}));
+  lava.rotation.x=-Math.PI/2;lava.position.set(0,-6,-80);worldGroup.add(lava);
+  P.checkpoint=[0,1.5,0];
+}
+function buildTower(){
+  clearWorld();
+  box(0,0,0,9,1,9,0x20bf6b,{check:true});
+  for(let i=1;i<=30;i++){
+    const a=i*.75,r=7;
+    box(Math.cos(a)*r,i*1.55,Math.sin(a)*r,3.6,1,3.6,PALETTE[i%PALETTE.length],
+      {check:i%10===0});
+    if(i%4===0)coin3d(Math.cos(a)*r,i*1.55+1.6,Math.sin(a)*r);
+  }
+  box(0,48,0,10,1,10,0xffd84a,{goal:true});
+  P.checkpoint=[0,1.5,0];
+}
+function buildRunner(){
+  clearWorld();
+  box(0,0,-60,11,1,150,0x3a3f47,{});
+  for(let i=0;i<24;i++){
+    const lane=[-3.4,0,3.4][i%3];
+    box(lane,1,-14-i*5.4,2.4,2,1,PALETTE[i%PALETTE.length],{});
+    if(i%2===0)coin3d([-3.4,0,3.4][(i+1)%3],1.6,-14-i*5.4);
+  }
+  box(0,.6,-142,11,1.2,4,0xffd84a,{goal:true});
+  P.checkpoint=[0,1.5,4];
+}
+function startGame(g){
+  game=g;
+  if(g==="obby")buildObby();
+  else if(g==="tower")buildTower();
+  else if(g==="runner")buildRunner();
+  P.x=P.checkpoint[0];P.y=P.checkpoint[1];P.z=P.checkpoint[2];
+  P.vy=0;P.yaw=0;
+  $("home").style.display="none";$("hud").style.display="block";
+  toast(g==="obby"?"🏃 ¡Llega a la meta dorada!":g==="tower"?"🗼 ¡Sube hasta arriba!":"🏎️ ¡Corre y esquiva!");
+}
+document.querySelectorAll(".card").forEach(c=>c.onclick=()=>{
+  if(c.dataset.game==="tycoon"){$("home").style.display="none";
+    $("tycoon").style.display="flex";drawTycoon()}
+  else startGame(c.dataset.game);
+});
+$("leaveBtn").onclick=()=>{game=null;$("hud").style.display="none";
+  $("home").style.display="block";saveCoins()};
+
+// ---------- Tycoon ----------
+let perClick=1,perSec=0;
+function drawTycoon(){$("tyCoins").textContent=coins;
+  $("perClick").textContent=perClick;$("perSec").textContent=perSec;
+  $("buyClick").disabled=coins<50;$("buyFactory").disabled=coins<200;
+  $("buyMine").disabled=coins<1000;saveCoins()}
+$("bigCoin").onclick=()=>{coins+=perClick;drawTycoon()};
+$("buyClick").onclick=()=>{if(coins>=50){coins-=50;perClick*=2;drawTycoon();toast("👆 ¡Toque más fuerte!")}};
+$("buyFactory").onclick=()=>{if(coins>=200){coins-=200;perSec+=5;drawTycoon();toast("🏭 Fábrica comprada")}};
+$("buyMine").onclick=()=>{if(coins>=1000){coins-=1000;perSec+=25;drawTycoon();toast("⛏️ Mina comprada")}};
+$("tyLeave").onclick=()=>{$("tycoon").style.display="none";$("home").style.display="block";saveCoins()};
+setInterval(()=>{if(perSec&&$("tycoon").style.display==="flex"){coins+=perSec;drawTycoon()}},1000);
+
+// ---------- Controles ----------
+let joyX=0,joyY=0,jumping=false;
+const joy=$("joy"),stick=$("stick");
+function joyMove(e){const r=joy.getBoundingClientRect();
+  let dx=(e.clientX-r.left-56)/44,dy=(e.clientY-r.top-56)/44;
+  const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
+  joyX=dx;joyY=dy;stick.style.left=(36+dx*34)+"px";stick.style.top=(36+dy*34)+"px"}
+joy.addEventListener("pointerdown",e=>{joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener("pointermove",e=>{if(e.buttons)joyMove(e)});
+const joyEnd=()=>{joyX=joyY=0;stick.style.left="36px";stick.style.top="36px"};
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+let lookId=null,lx=0;
+addEventListener("pointerdown",e=>{
+  if(!game||e.target.closest("button,#joy"))return;
+  lookId=e.pointerId;lx=e.clientX});
+addEventListener("pointermove",e=>{
+  if(e.pointerId!==lookId)return;
+  P.yaw-=(e.clientX-lx)*.006;lx=e.clientX});
+addEventListener("pointerup",e=>{if(e.pointerId===lookId)lookId=null});
+const keys={};
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+$("jumpBtn").addEventListener("pointerdown",()=>jumping=true);
+$("jumpBtn").addEventListener("pointerup",()=>jumping=false);
+addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;
+  cam.updateProjectionMatrix();rd.setSize(innerWidth,innerHeight)});
+
+// ---------- Bucle ----------
+let last=performance.now(),walkT=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(game){
+    let mx=joyX,mz=joyY;
+    if(keys.w)mz-=1;if(keys.s)mz+=1;if(keys.a)mx-=1;if(keys.d)mx+=1;
+    if(game==="runner"&&mz===0)mz=-.75;
+    const speed=game==="runner"?10.5:7.5;
+    const sin=Math.sin(P.yaw),cos=Math.cos(P.yaw);
+    P.x+=(mx*cos-mz*sin)*speed*dt;
+    P.z+=(-mx*sin-mz*cos)*speed*dt;
+    P.vy-=28*dt;P.y+=P.vy*dt;
+    P.onGround=false;
+    for(const p of platforms){
+      if(Math.abs(P.x-p.x)<=p.w/2+.25&&Math.abs(P.z-p.z)<=p.d/2+.25){
+        if(P.y>=p.y-.6&&P.y<=p.y+1.2&&P.vy<=0){
+          P.y=p.y;P.vy=0;P.onGround=true;
+          if(p.check&&(P.checkpoint[0]!==p.x||P.checkpoint[2]!==p.z)){
+            P.checkpoint=[p.x,p.y+.5,p.z];toast("✅ ¡Punto de control!");coins+=5;saveCoins()}
+          if(p.goal){coins+=100;saveCoins();
+            toast("🏆 ¡GANASTE! +100 🪙");game=null;
+            $("hud").style.display="none";$("home").style.display="block"}
+        }
+      }
+    }
+    if((jumping||keys[" "])&&P.onGround){P.vy=10.5;P.onGround=false}
+    if(P.y<-5){P.x=P.checkpoint[0];P.y=P.checkpoint[1]+1;P.z=P.checkpoint[2];P.vy=0;
+      toast("💥 ¡Uy! De vuelta al punto de control")}
+    coins3d.forEach(c=>{
+      if(c.taken)return;c.m.rotation.y+=dt*4;
+      if(Math.hypot(P.x-c.m.position.x,P.y+1-c.m.position.y,P.z-c.m.position.z)<1.3){
+        c.taken=true;c.m.visible=false;coins+=10;P.score+=10;saveCoins();toast("🪙 +10")}});
+    const moving=Math.abs(mx)+Math.abs(mz)>.1;
+    walkT+=dt*(moving?11:0);
+    avatar.position.set(P.x,P.y,P.z);
+    avatar.rotation.y=P.yaw+Math.PI;
+    const sw=moving?Math.sin(walkT)*.7:0;
+    avatar.userData.armL.rotation.x=sw;avatar.userData.armR.rotation.x=-sw;
+    avatar.userData.legL.rotation.x=-sw;avatar.userData.legR.rotation.x=sw;
+    cam.position.set(P.x-Math.sin(P.yaw)*9,P.y+5.2,P.z-Math.cos(P.yaw)*9);
+    cam.lookAt(P.x,P.y+1.6,P.z);
+    sun.position.set(P.x+30,45,P.z+20);sun.target.position.set(P.x,0,P.z);
+    $("score").textContent="🪙 "+coins;
+  }else{
+    const t=now/8000;
+    avatar.position.set(0,0,0);avatar.rotation.y=t;
+    cam.position.set(Math.cos(t)*7,3.4,Math.sin(t)*7);
+    cam.lookAt(0,1.2,0);
+  }
+  rd.render(scene,cam);
+}
+clearWorld();box(0,-.5,0,14,1,14,0x5da33c,{});
+requestAnimationFrame(loop);
+</script></body></html>
